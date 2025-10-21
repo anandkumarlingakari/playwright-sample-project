@@ -1,0 +1,95 @@
+package appiumscriptstest;
+
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.time.Duration;
+
+import org.openqa.selenium.remote.DesiredCapabilities;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+
+import io.appium.java_client.AppiumDriver;
+import io.appium.java_client.service.local.AppiumDriverLocalService;
+import io.appium.java_client.service.local.AppiumServiceBuilder;
+
+public class BaseClass_infor_page extends Utility_inform_page{
+	
+	//protected static AndroidDriver driver1;
+    private AppiumDriverLocalService localservice;
+
+    
+    protected AppiumDriver driver;
+    
+    @BeforeClass
+	
+	  public void startAppiumServer() { // Starting Appium server try {
+	  AppiumServiceBuilder service = new
+	  AppiumServiceBuilder().withIPAddress("127.0.0.1").usingPort(4723);
+	  localservice = AppiumDriverLocalService.buildService(service);
+	  localservice.start();
+	  System.out.println("Appium server started successfully");
+	  }
+    
+    @BeforeMethod
+    public void setupAndroidDriver() throws MalformedURLException {
+          if (driver == null) {
+            	
+            	DesiredCapabilities cap=new DesiredCapabilities();
+            	cap.setCapability("appium:automationName", "UiAutomator2");
+            	cap.setCapability("platformName", "Android");
+            	cap.setCapability("appium:platformVersion", "16");
+            	cap.setCapability("appium:deviceName", "Emulator");
+            	//cap.setCapability("appium:appPackage","com.google.android.apps.nexuslauncher");
+            	//cap.setCapability("appium:appActivity","com.google.android.apps.nexuslauncher.NexusLauncherActivity");
+            	cap.setCapability("appium:app", "C:\\Users\\anand.lingakari\\Downloads\\General-Store.apk");
+            	//cap.setCapability("appium:app", "C:\\Users\\anand.lingakari\\Downloads\\ApiDemos.apk");
+            	cap.setCapability("appPackage", "com.androidsample.generalstore");
+            	cap.setCapability("appActivity", "com.androidsample.generalstore.MainActivity");
+            	cap.setCapability("noReset", true);
+            	//cap.setCapability("appium:appPackage","io.appium.android.apis");
+            	//cap.setCapability("appium:appActivity","io.appium.android.apis.os.Sensors");
+               // URL url =new URL("http://172.18.110.226:4723");
+            	 driver=new AppiumDriver(new URL("http://127.0.0.1:4723"), cap);
+                //cap.setChromedriverExecutable(
+                      //  "C:\\Users\\anand.lingakari\\OneDrive - GSPANN Technologies\\Documents\\APK\\chromedriver.exe");
+                cap.setCapability("autoGrantPermissions", true);
+
+               // driver = new AndroidDriver(new URL("http://127.0.0.1:4723"), options);
+                driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
+          }
+          restartApp(); // Restart the app to the main activity
+      } catch (Exception e) {
+          System.err.println("Failed to initialize AndroidDriver: " + e.getMessage());
+          throw new RuntimeException("AndroidDriver initialization failed");
+      }
+  }
+
+  private void restartApp() {
+      try {
+          System.out.println("Restarting app...");
+          driver.terminateApp("com.androidsample.generalstore"); // Replace with your app's package name
+          driver.activateApp("com.androidsample.generalstore"); // Replace with your app's package name
+          Thread.sleep(5000); // Wait for the app to load
+      } catch (Exception e) {
+          System.err.println("Failed to restart app: " + e.getMessage());
+          throw new RuntimeException("App restart failed");
+      }
+  }
+    
+    @AfterClass
+    public void stopAppiumServer() {
+        if (driver != null) {
+            driver.quit();
+            System.out.println("Driver quit successfully");
+        }
+        if (localservice != null && localservice.isRunning()) {
+            localservice.stop();
+            System.out.println("Appium server stopped");
+        }
+    
+}
+
+
+}
